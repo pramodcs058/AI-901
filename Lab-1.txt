@@ -1,0 +1,399 @@
+HEALTHCARE APPOINTMENT TRACKER
+
+
+DEVELOPMENT APPROACH
+Use GitHub Copilot, Claude Code, ChatGPT or VS Code Chat. Build the solution primarily through prompting and AI-assisted development.
+
+====================================================
+BUSINESS SCENARIO
+====================================================
+A small healthcare clinic handles dozens of patient appointments every day.
+
+Currently, appointment information is recorded manually in notebooks, making it difficult to maintain records and generate reports.
+
+The clinic administrator wants a simple digital solution to record patient appointments, view appointment history, identify consultations with higher fees, and generate doctor-wise appointment summaries.
+
+You have been hired to develop a Healthcare Appointment Tracker application.
+
+====================================================
+OBJECTIVE
+====================================================
+Build a Healthcare Appointment Tracker application using SQLite database.
+
+====================================================
+TECHNOLOGY STACK
+====================================================
+Mandatory:
+- Python
+- Streamlit
+- SQLite
+- Virtual Environment
+
+====================================================
+DATABASE REQUIREMENTS
+====================================================
+Create database: appointments.db
+Create table: appointments
+Columns:
+- appointment_id
+- patient_name
+- doctor_name
+- appointment_date
+- consultation_fee
+
+====================================================
+FUNCTIONAL REQUIREMENTS
+====================================================
+FEATURE 1: Book Appointment
+Input Fields:
+- Patient Name
+- Doctor Name
+- Appointment Date
+- Consultation Fee
+
+FEATURE 2: View Appointments
+FEATURE 3: Total Appointments
+FEATURE 4: Highest Consultation Fee
+FEATURE 5: Doctor-wise Summary
+
+
+
+
+
+
+====================================================================
+HEALTHCARE APPOINTMENT TRACKER
+Developing Software with AI across the SDLC: Prompt Playbook
+====================================================================
+
+
+====================================================================
+PHASE 1: REQUIREMENT ANALYSIS
+====================================================================
+Goal: Turn the business problem into clear, testable requirements.
+
+[PROMPT 1.1] Requirement Analysis
+--------------------------------------------------------------------
+Act as a business analyst. I am building a "Healthcare Appointment
+Tracker" for a small clinic that currently records appointments in
+notebooks.
+
+Features required:
+1. Book Appointment (Patient Name, Doctor Name, Appointment Date,
+   Consultation Fee)
+2. View Appointments
+3. Total Appointments
+4. Highest Consultation Fee
+5. Doctor-wise Summary
+
+Tech stack: Python, Streamlit, SQLite (database appointments.db,
+table appointments), virtual environment, Git.
+
+Produce:
+- Functional requirements (FR-1, FR-2, ...) with acceptance criteria
+  for each
+- Non-functional requirements (usability, data integrity, performance)
+- Input validation rules for every field
+- Assumptions and out-of-scope items
+- 3 user stories in the format "As a clinic administrator, I want ...,
+  so that ..."
+--------------------------------------------------------------------
+
+
+====================================================================
+PHASE 2: SYSTEM DESIGN
+====================================================================
+Goal: Decide the architecture, database schema and UI before coding.
+
+[PROMPT 2.1] Architecture and Project Structure
+--------------------------------------------------------------------
+Design a simple layered architecture for the Healthcare Appointment
+Tracker (Python + Streamlit + SQLite). Separate:
+- Presentation layer (Streamlit UI)
+- Data access layer (all SQLite queries)
+- Validation logic
+
+Give me the folder/file structure, the responsibility of each file,
+and a text-based diagram showing how data flows from the UI form to
+the database and back to the reports.
+--------------------------------------------------------------------
+
+[PROMPT 2.2] Database Design
+--------------------------------------------------------------------
+Design the SQLite schema for database "appointments.db" with table
+"appointments" and these columns:
+appointment_id, patient_name, doctor_name, appointment_date,
+consultation_fee.
+
+For each column specify the data type, the constraints (PRIMARY KEY
+AUTOINCREMENT, NOT NULL, CHECK fee >= 0), and how dates are stored
+(ISO format YYYY-MM-DD).
+
+Also write the SQL query for each feature:
+- Insert an appointment
+- View all appointments (newest first)
+- Total appointment count
+- Highest consultation fee (with patient and doctor; handle ties)
+- Doctor-wise summary (doctor, number of appointments, total fees,
+  average fee)
+--------------------------------------------------------------------
+
+[PROMPT 2.3] UI Design
+--------------------------------------------------------------------
+Design the Streamlit UI layout for the Healthcare Appointment Tracker.
+Use a sidebar menu with these options: Book Appointment, View
+Appointments, Total Appointments, Highest Consultation Fee,
+Doctor-wise Summary.
+
+For each page, describe the widgets (st.form, st.text_input,
+st.date_input, st.number_input, st.dataframe, st.metric) and the
+success and error messages shown to the user.
+--------------------------------------------------------------------
+
+
+====================================================================
+PHASE 3: ENVIRONMENT SETUP
+====================================================================
+Goal: Prepare an isolated, version-controlled workspace.
+
+[PROMPT 3.1] Virtual Environment
+--------------------------------------------------------------------
+Give me step-by-step terminal commands (Windows and macOS/Linux) to:
+1. Create a project folder "healthcare-appointment-tracker"
+2. Create and activate a Python virtual environment named "venv"
+3. Install streamlit and pandas
+4. Generate requirements.txt
+--------------------------------------------------------------------
+
+
+====================================================================
+PHASE 4: DEVELOPMENT / CODING (single prompt, all features)
+====================================================================
+Goal: Generate the complete working application in one go.
+
+[PROMPT 4.1] Build the Complete Application
+--------------------------------------------------------------------
+Act as a senior Python developer. Build a complete "Healthcare
+Appointment Tracker" application using Python, Streamlit and SQLite
+(the built-in sqlite3 module) with pandas for tabular display.
+
+PROJECT STRUCTURE
+healthcare-appointment-tracker/
+  app.py            -> Streamlit UI (all pages)
+  database.py       -> All SQLite operations
+  validators.py     -> Input validation
+  requirements.txt  -> streamlit, pandas, pytest
+  .gitignore
+
+DATABASE (database.py)
+- Database file: appointments.db (keep DB_NAME as a module-level
+  constant so tests can override it)
+- Table "appointments", created automatically if it does not exist:
+    appointment_id   INTEGER PRIMARY KEY AUTOINCREMENT
+    patient_name     TEXT NOT NULL
+    doctor_name      TEXT NOT NULL
+    appointment_date TEXT NOT NULL  (ISO format YYYY-MM-DD)
+    consultation_fee REAL NOT NULL CHECK(consultation_fee >= 0)
+- Functions:
+    create_table()
+    add_appointment(patient_name, doctor_name, appointment_date,
+                    consultation_fee)
+    get_all_appointments()   -> pandas DataFrame, newest date first
+    get_total_appointments() -> int
+    get_total_revenue()      -> float
+    get_highest_fee()        -> DataFrame of ALL rows sharing the
+                                maximum fee (handle ties)
+    get_doctor_summary()     -> DataFrame: doctor_name,
+                                total_appointments, total_fees,
+                                average_fee (rounded to 2 decimals),
+                                grouped by doctor
+- Use parameterized queries only (never build SQL with string
+  formatting), open and close connections with context managers, and
+  handle sqlite3.Error.
+
+VALIDATION (validators.py)
+- validate_appointment(patient_name, doctor_name, appointment_date,
+  consultation_fee) returns a list of error messages (empty if valid)
+- Patient and doctor names: required, trimmed, 2-50 characters,
+  letters, spaces and dots only
+- Appointment date: required, must be a valid date
+- Consultation fee: must be a number greater than 0
+
+STREAMLIT UI (app.py)
+- Page title "Healthcare Appointment Tracker", hospital emoji as icon,
+  wide layout. Call create_table() on startup.
+- Sidebar radio menu with the 5 features below.
+
+FEATURE 1: Book Appointment
+- st.form with Patient Name, Doctor Name, Appointment Date (date_input,
+  default today), Consultation Fee (number_input, min 0.0, step 50.0)
+  and a Submit button; clear the form on submit
+- Validate input; show each error with st.error
+- On success, save the record and show st.success("Appointment booked
+  successfully")
+
+FEATURE 2: View Appointments
+- Show all appointments in st.dataframe with readable headers
+  (ID, Patient, Doctor, Date, Fee) and the fee formatted in Rupees (₹)
+- Add a search box that filters by patient or doctor name
+- Show st.info("No appointments found") when there is no data
+
+FEATURE 3: Total Appointments
+- Two st.metric cards side by side: Total Appointments and Total
+  Revenue (₹)
+
+FEATURE 4: Highest Consultation Fee
+- st.metric showing the highest fee
+- Show the patient name, doctor name and date for that appointment;
+  if several appointments share the highest fee, list all of them
+- Handle the empty-database case gracefully
+
+FEATURE 5: Doctor-wise Summary
+- Table: Doctor, Total Appointments, Total Fees, Average Fee
+- st.bar_chart of the number of appointments per doctor
+- Handle the empty-database case gracefully
+
+CODE QUALITY
+- Follow PEP 8, add docstrings to every function and comments where
+  the logic is not obvious
+- Keep the UI, validation and database logic separate
+- No hard-coded sample data inside app.py
+
+DELIVERABLES
+1. The full code for every file listed above
+2. requirements.txt and .gitignore contents
+3. The command to run the app: streamlit run app.py
+4. A short checklist I can follow to verify each of the 5 features
+--------------------------------------------------------------------
+
+
+
+====================================================================
+PHASE 5: TESTING
+====================================================================
+Goal: Prove the application works and catch defects early.
+
+[PROMPT 5.1] Automated Unit Tests
+--------------------------------------------------------------------
+Write pytest unit tests in tests/test_database.py and
+tests/test_validators.py for my Healthcare Appointment Tracker.
+- Use a temporary SQLite database (tmp_path fixture) so the real
+  appointments.db is never touched; override database.DB_NAME in the
+  fixture.
+- Test: table creation, inserting an appointment, total count, total
+  revenue, highest fee (including a tie), doctor-wise summary values,
+  and behavior on an empty database.
+- Test the validators with valid input, empty names, invalid
+  characters, and zero or negative fees.
+Also tell me how to run the tests with a coverage report.
+--------------------------------------------------------------------
+
+[PROMPT 5.2] Manual Test Cases
+--------------------------------------------------------------------
+Create a manual test case table for the Healthcare Appointment Tracker
+with these columns:
+Test ID | Feature | Test Steps | Test Data | Expected Result |
+Actual Result | Status
+Cover positive, negative and boundary cases for all 5 features (at
+least 15 test cases).
+--------------------------------------------------------------------
+
+[PROMPT 5.3] Sample Data for Demo
+--------------------------------------------------------------------
+Write seed_data.py that inserts 15 realistic sample appointments
+across 4 doctors, with varied dates and fees (₹300 to ₹2000), using
+database.add_appointment(), so I can demonstrate every report.
+--------------------------------------------------------------------
+
+
+====================================================================
+PHASE 6: CODE REVIEW AND REFACTORING
+====================================================================
+Goal: Use AI as a reviewer to improve security, quality and
+maintainability.
+
+[PROMPT 6.1] AI Code Review
+--------------------------------------------------------------------
+Review my code in database.py, validators.py and app.py as a senior
+Python developer. Check for:
+- SQL injection risks
+- Unclosed database connections
+- Missing error handling (sqlite3.Error)
+- PEP 8 and naming issues
+- Duplicate code that should be refactored
+- Streamlit best practices (st.cache_data where appropriate, refreshing
+  data after an insert)
+List the issues by severity (High / Medium / Low), then give the
+corrected code.
+--------------------------------------------------------------------
+
+
+====================================================================
+PHASE 7: DOCUMENTATION
+====================================================================
+Goal: Make the project easy to understand, run and hand over.
+
+[PROMPT 7.1] README
+--------------------------------------------------------------------
+Write a professional README.md for the Healthcare Appointment Tracker
+that includes: project overview, business problem, features, tech
+stack, folder structure, database schema table, setup steps (venv,
+pip install -r requirements.txt), how to run (streamlit run app.py),
+how to run the tests, a placeholder section for screenshots, the AI
+tools used during development, and future enhancements.
+--------------------------------------------------------------------
+
+[PROMPT 7.2] Code Comments
+--------------------------------------------------------------------
+Add clear docstrings and inline comments to all functions in my
+project without changing any logic.
+--------------------------------------------------------------------
+
+
+====================================================================
+PHASE 8: DEPLOYMENT AND RELEASE
+====================================================================
+Goal: Ship a versioned release.
+
+[PROMPT 8.1] Release and Deploy
+--------------------------------------------------------------------
+Give me the steps to:
+1. Run the app locally and verify all 5 features
+2. Push the project to a new GitHub repository (git remote add,
+   branch main, push)
+3. Tag the release as v1.0.0
+4. Optionally deploy to Streamlit Community Cloud, noting that SQLite
+   data there is not permanent, and suggest alternative storage
+--------------------------------------------------------------------
+
+
+====================================================================
+PHASE 9: MAINTENANCE AND ENHANCEMENTS (Optional)
+====================================================================
+Goal: Show how AI supports changes after the release.
+
+[PROMPT 9.1] Enhancements
+--------------------------------------------------------------------
+Add these enhancements to the Healthcare Appointment Tracker without
+breaking existing features:
+- Edit and cancel appointments
+- Filter appointments by date range and by doctor
+- Export appointments and the doctor summary to CSV
+- Prevent duplicate bookings (same patient, doctor and date)
+Update the tests and the README to match.
+--------------------------------------------------------------------
+
+
+====================================================================
+SESSION TAKEAWAYS: Good Practices for AI-Assisted Development
+====================================================================
+1. Be specific: name the files, functions, columns, rules and outputs
+   you expect.
+2. Give context: role ("Act as a senior developer"), tech stack and
+   constraints.
+3. Ask for structure: list the deliverables so nothing is missed.
+4. Verify everything: run the code, run the tests, read the diff.
+5. Use AI as a reviewer as well as a code generator.
+6. Never put real patient data into public AI tools; use sample data.
+7. Commit after every phase so you can roll back AI mistakes.
+
