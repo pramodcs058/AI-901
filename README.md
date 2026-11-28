@@ -47,9 +47,7 @@ pip install -r requirements.txt
 
 4. **API key:** copy `.env.example` to a new file named `.env` and paste your OpenAI key after `OPENAI_API_KEY=`.
    Never share or upload your `.env` file.
-```bash
-OPENAI_API_KEY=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
-```   
+
 
 > **No key? No problem.** Leave it empty and both labs run in **MOCK mode** (offline, no cost).
 > The mock "LLM" is rule-based, so it only understands the example prompts below.
