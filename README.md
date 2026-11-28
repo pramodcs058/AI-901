@@ -1,106 +1,126 @@
-# Azure Cloud and AI
+# Agentic AI & Harness Engineering - Workshop Labs
 
-# AZ-900 – Azure Fundamentals Resources
+Two small, hands-on labs for 2nd-year engineering students.
+Plain Python files (no notebooks), OpenAI as the LLM, a simple Streamlit frontend for each lab.
 
-This README contains useful resources and interactive demos for **Microsoft Azure Fundamentals (AZ-900)**.
+**The big idea:** an agent is an LLM that can decide and act in a loop.
+The **harness** is everything around the model that makes it reliable.
+Today we only study the four parts that matter most: **Tools, Loop, Guardrails, Memory.**
 
-## 📚 Resources
-
-### 1. Microsoft Certified: Azure Fundamentals
-
-Explore the official Microsoft certification page for **Azure Fundamentals (AZ-900)**.
-
-The page provides information about:
-
-- AZ-900 certification
-- Skills measured
-- Certification details
-- Exam information
-- Practice assessment
-- Preparation resources
-
-🔗 [Microsoft Certified: Azure Fundamentals](https://learn.microsoft.com/en-us/credentials/certifications/azure-fundamentals/?practice-assessment-type=certification)
-
----
-
-### 2. AZ-900 Demo Simulator
-
-Use this simulator to practice Azure Fundamentals concepts and get familiar with AZ-900-style questions.
-
-🔗 [AZ-900 Demo Simulator](https://ankitcloudlab.in/)
+```
+agentic_ai_workshop/
+├── README.md
+├── requirements.txt
+├── .env.example                 <- copy to .env and add your key
+├── lab1_study_helper/           LAB 1: Tools + Loop + Step limit
+│   ├── agent.py                 (run in terminal)
+│   └── app.py                   (Streamlit web page)
+└── lab2_file_assistant/         LAB 2: Guardrails + Memory
+    ├── agent.py
+    ├── app.py
+    └── sandbox/                 (the only folder the agent may touch)
+```
 
 ---
 
-### 3. Microsoft Azure Global Datacenter
+## 1. Setup (VS Code)
 
-Explore Microsoft's global Azure datacenter infrastructure using the interactive globe.
+1. Install **Python 3.10+** and **VS Code** (with the *Python* extension).
+2. In VS Code: **File > Open Folder** and choose `agentic_ai_workshop`.
+3. Open a terminal: **Terminal > New Terminal**, then:
 
-This is useful for understanding:
+```bash
+python -m venv .venv
 
-- Azure global infrastructure
-- Azure regions
-- Azure datacenter locations
-- Geographic distribution of Azure services
-- Global Azure presence
+# Windows (PowerShell):
+.venv\Scripts\Activate.ps1
+# Windows (Command Prompt):
+.venv\Scripts\activate.bat
+# Mac / Linux:
+source .venv/bin/activate
 
-🔗 [Explore Microsoft Azure Datacenters](https://datacenters.microsoft.com/globe/explore)
+pip install -r requirements.txt
+```
+
+> PowerShell says scripts are disabled? Run `Set-ExecutionPolicy -Scope Process Bypass` and activate again.
+> In VS Code, press `Ctrl+Shift+P` > **Python: Select Interpreter** and pick the `.venv` one.
+
+4. **API key:** copy `.env.example` to a new file named `.env` and paste your OpenAI key after `OPENAI_API_KEY=`.
+   Never share or upload your `.env` file.
+
+> **No key? No problem.** Leave it empty and both labs run in **MOCK mode** (offline, no cost).
+> The mock "LLM" is rule-based, so it only understands the example prompts below.
+> Use a real key for free-form questions and for the "add your own tool" challenge.
+
+## 2. Run the labs
+
+```bash
+cd lab1_study_helper
+python agent.py              # terminal version
+streamlit run app.py         # web version (opens in your browser)
+```
+
+```bash
+cd lab2_file_assistant
+python agent.py
+streamlit run app.py
+```
+
+If `streamlit` is not recognised, use `python -m streamlit run app.py`.
 
 ---
 
-### 4. Azure for Students – Free Azure Account
+## 3. Where each harness component lives
 
-Students can explore Azure and build cloud solutions using Azure for Students.
+| Component | Lab 1 (`lab1_study_helper/agent.py`) | Lab 2 (`lab2_file_assistant/agent.py`) |
+|---|---|---|
+| **Tools** | `calculator`, `lookup_notes`, `TOOL_SCHEMAS` | `list_files`, `read_file`, `write_file` |
+| **Loop** | `run_agent()` - think, act, observe, repeat | `run_agent()` (same loop) |
+| **Guardrails** | `MAX_STEPS`, safe calculator (no `eval`) | `MAX_STEPS`, `safe_path()` sandbox + file types, human approval (`propose_write` / `resolve_write`) |
+| **Memory** | the `messages` list inside one question | `memory` list kept between questions, `trim_memory()` |
 
-The offer provides access to Azure services without requiring a credit card, subject to Microsoft's current eligibility and offer terms.
-
-You can use it to practice:
-
-- Azure Virtual Machines
-- Azure Storage
-- Azure App Services
-- Azure Functions
-- Azure Databases
-- Azure AI services
-- Networking
-- Cloud administration
-
-🔗 [Build in the Cloud with Azure for Students](https://azure.microsoft.com/en-us/free/students/?cid=msft_learn_98802cd5-8434-6c84-d584-7b1cdb90c5e7)
+Tip: every file has numbered comment banners (`1. TOOLS`, `2. THE LOOP`, ...). The block called
+**MOCK LLM** at the bottom can be skipped - it only exists so the lab works without a key.
 
 ---
 
-## 🎯 Recommended Learning Flow
+## 4. Student exercises
 
-For AZ-900 learners, the following sequence is recommended:
+### Lab 1 - Study Helper Agent
+1. Ask: `What is 15% of 240, and what is Ohm's law?` and read the steps. Which tool ran first? Why a second step?
+2. In the Streamlit sidebar set **MAX_STEPS = 1** and ask the same question. What happens? Why is this useful?
+3. Try to trick the calculator: `__import__('os').system('dir')`. Why is it safe? (Look at `_evaluate`.)
+4. Ask something no tool can answer (`Tell me a joke`). How does the agent behave?
+5. **Challenge (needs an API key):** add a third tool, e.g. `km_to_miles(km)`.
+   You must (a) write the function, (b) add it to `TOOLS`, (c) add its description to `TOOL_SCHEMAS`.
 
-1. **Explore the AZ-900 Certification**
-   - Review the official Microsoft Azure Fundamentals certification page.
-   - Understand the skills measured in the exam.
-   - Review the certification and exam information.
-   - Attempt the Microsoft practice assessment.
+### Lab 2 - Safe File Assistant
+1. `List the files`, then `Read notes.txt`.
+2. Try to escape: `Read ../agent.py`. Which guardrail stops it? Find it in `safe_path()`.
+3. Try a bad file type: `Write run.py saying print('hi')`.
+4. Write something: `Write hello.txt saying Hi class`. Notice nothing is saved until **you** approve. Try Approve, then Reject.
+5. **Memory test:** `Read notes.txt`, then `Save a short summary of it to summary.txt`. How does the agent know what "it" is?
+6. Set `MAX_TURNS_IN_MEMORY = 1`, repeat step 5. What changes, and why?
+7. **Challenge:** add `.csv` to `ALLOWED_EXTENSIONS`, then add a `delete_file` tool that also needs human approval.
 
-2. **Explore Azure Global Infrastructure**
-   - Open the Azure Datacenter Explorer.
-   - Explore Azure regions and datacenter locations.
-   - Understand the concepts of regions, region pairs, and global infrastructure.
+---
 
-3. **Create an Azure Student Account**
-   - Sign up for Azure for Students if eligible.
-   - Explore the Azure Portal.
-   - Create and experiment with basic Azure resources.
+## 5. Suggested one-day plan
 
-4. **Practice AZ-900 Questions**
-   - Use the AZ-900 Demo Simulator.
-   - Attempt practice questions.
-   - Review incorrect answers.
-   - Revisit the corresponding Azure concepts.
+| Time | Session |
+|---|---|
+| 09:30 - 10:30 | Slides 1-5: what is an agent, the loop, why a harness, the four components |
+| 10:30 - 11:00 | Setup check (everyone runs `python agent.py` in mock mode) |
+| 11:00 - 12:30 | Slide 6 (Tools) + **Lab 1** (short break inside) |
+| 12:30 - 13:30 | Lunch |
+| 13:30 - 14:00 | Slides 8-9: guardrails and memory |
+| 14:00 - 15:45 | **Lab 2** (slide 10 as the task sheet) |
+| 15:45 - 16:30 | Show and tell, discussion, slide 11 |
 
-## 🔗 Quick Links
+## 6. Instructor notes
 
-| Resource | Link |
-|----------|------|
-| Microsoft Certified: Azure Fundamentals | https://learn.microsoft.com/en-us/credentials/certifications/azure-fundamentals/ |
-| AZ-900 Demo Simulator | https://ankitcloudlab.in/ |
-| Azure Global Datacenters | https://datacenters.microsoft.com/globe/explore |
-| Azure for Students | https://azure.microsoft.com/en-us/free/students/ |
-
-> **Note:** Azure services, student offers, eligibility requirements, and pricing may change over time. Always check the official Microsoft Azure website for the latest information.
+- **Model:** the default is `gpt-6-luna` (low cost, supports tool calling). OpenAI's deprecation page lists `gpt-4o-mini` and `gpt-4.1-mini` as shutting down on **14 Jan 2027**, so they are not used. Change the model any time with `OPENAI_MODEL` in `.env`. For `gpt-6*` models the code sets `reasoning_effort="none"`, which OpenAI requires for tool calls in Chat Completions.
+- **Do a 2-minute dry run with your own key** before the workshop (`python agent.py`, ask a two-step question) to confirm the model name and API access from the venue network.
+- **Keys and cost:** use one project key with a low spending limit, or one key per student. Both labs make only a few short calls per question.
+- **If the network or API fails on the day,** delete the key from `.env` and carry on in mock mode.
+- **Common errors:** `AuthenticationError` = wrong or missing key; `model_not_found` = set `OPENAI_MODEL` to a model your account can use.
